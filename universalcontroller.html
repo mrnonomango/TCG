@@ -8,14 +8,14 @@ a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:
 </style></head><body>
 <header><strong>TCG Store · Staff Controller</strong><label for="game">Active game</label><select id="game" aria-label="Choose game"><option value="lorcana">Disney Lorcana</option><option value="riftbound">Riftbound</option><option value="onepiece">One Piece</option><option value="pokemon">Pokémon TCG</option></select><a id="open" target="_blank" rel="noopener">Open full page ↗</a></header>
 <iframe id="view" title="Selected game staff controller" allow="fullscreen"></iframe>
-<script>
-(function(){
- const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
- const valid=['lorcana','riftbound','onepiece','pokemon'];
- const key='tcg-universal-game';
- function setGame(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'controller.html';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
- select.addEventListener('change',()=>setGame(select.value));
- window.addEventListener('storage',e=>{if(e.key===key&&valid.includes(e.newValue))setGame(e.newValue)});
- const query=new URLSearchParams(location.search).get('game');setGame(valid.includes(query)?query:(localStorage.getItem(key)||'lorcana'));
-})();
+<script type="module">
+import {db} from './firebase.js';
+import {ref,onValue,set} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
+const valid=['lorcana','riftbound','onepiece','pokemon'],key='tcg-universal-game',gameRef=ref(db,'universal/activeGame');
+const status=document.createElement('span');status.style.cssText='font-size:12px;color:#f6c879';status.setAttribute('role','status');document.querySelector('header').append(status);
+function show(game){if(!valid.includes(game))return;select.value=game;localStorage.setItem(key,game);const url=game+'controller.html';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
+show(valid.includes(new URLSearchParams(location.search).get('game'))?new URLSearchParams(location.search).get('game'):(localStorage.getItem(key)||'lorcana'));
+select.addEventListener('change',async()=>{const game=select.value;show(game);status.textContent='Syncing game…';try{await set(gameRef,game);status.textContent='Game synced to player tablets';}catch(e){status.textContent='Game changed here only — Firebase sync unavailable';console.error(e);}});
+onValue(gameRef,snap=>{const game=snap.val();if(valid.includes(game)){show(game);status.textContent='Connected · Game synced';}else status.textContent='Waiting for staff game selection';},err=>{status.textContent='Game sync unavailable — check Firebase permissions';console.error(err);});
 </script></body></html>
