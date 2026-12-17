@@ -42,6 +42,7 @@ body{height:100dvh;display:flex;flex-direction:column;touch-action:manipulation}
 .goldBtn{background:#d4af37;color:black}
 .resetBtn{background:#444;color:white}
 
+.noInkChoice{font-size:clamp(10px,1.5vh,14px);font-weight:900;color:#f0c85b;padding:7px;line-height:1.2;grid-column:span 2;min-height:62px}
 /* INK COLORS */
 
 .identityRow{position:relative;width:min(100%,390px);min-height:clamp(30px,5vh,46px);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -275,6 +276,26 @@ function closeInkPicker(){
  inkPicker.removeAttribute("data-player");
  editingInksFor=null;
 }
+
+// Allow either player to hide their ink combination entirely.
+const noInk=document.createElement("button");
+noInk.type="button";
+noInk.className="inkChoice noInkChoice";
+noInk.textContent="NO INK COMBINATION";
+noInk.title="No Ink Combination";
+noInk.setAttribute("aria-label","No Ink Combination");
+noInk.addEventListener("click",async()=>{
+ const player=editingInksFor;
+ closeInkPicker();
+ if(!player)return;
+ try{
+  await update(ref(db),{[player+"Inks"]:[],[player+"Ink"]:""});
+ }catch(error){
+  console.error("Unable to clear ink combination:",error);
+  alert("Could not clear ink colors. Please try again.");
+ }
+});
+inkGrid.appendChild(noInk);
 
 for(const [combination,filename] of Object.entries(inkImages)){
  const option=document.createElement("button");
