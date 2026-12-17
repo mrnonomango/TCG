@@ -12,7 +12,7 @@ a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:
 import {db} from './firebase.js';
 import {ref,onValue,set} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
-const valid=['lorcana','riftbound','onepiece','pokemon'],key='tcg-universal-game',gameRef=ref(db,'universal/activeGame');
+const valid=['lorcana','riftbound','onepiece','pokemon'],key='tcg-universal-game',gameRef=ref(db,'lorcana/universalActiveGame');
 const status=document.createElement('span');status.style.cssText='font-size:12px;color:#f6c879';status.setAttribute('role','status');document.querySelector('header').append(status);
 function show(game){if(!valid.includes(game))return;select.value=game;localStorage.setItem(key,game);const url=game+'controller.html';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
 show(valid.includes(new URLSearchParams(location.search).get('game'))?new URLSearchParams(location.search).get('game'):(localStorage.getItem(key)||'lorcana'));
