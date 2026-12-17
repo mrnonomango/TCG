@@ -42,7 +42,7 @@ body{height:100dvh;display:flex;flex-direction:column;touch-action:manipulation}
 .goldBtn{background:#d4af37;color:black}
 .resetBtn{background:#444;color:white}
 
-.noInkChoice{font-size:clamp(10px,1.5vh,14px);font-weight:900;color:#f0c85b;padding:7px;line-height:1.2;grid-column:span 2;min-height:62px}
+.noInkChoice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(11px,1.8vh,18px);font-weight:900;color:#f0c85b;padding:5px;line-height:1.1;grid-column:auto;min-height:0;overflow:hidden}.noInkChoice span{display:block;max-width:100%;overflow-wrap:break-word}
 /* INK COLORS */
 
 .identityRow{position:relative;width:min(100%,390px);min-height:clamp(30px,5vh,46px);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -281,7 +281,7 @@ function closeInkPicker(){
 const noInk=document.createElement("button");
 noInk.type="button";
 noInk.className="inkChoice noInkChoice";
-noInk.textContent="NO INK COMBINATION";
+noInk.innerHTML="<span>NO INK</span><span>COMBO</span>";
 noInk.title="No Ink Combination";
 noInk.setAttribute("aria-label","No Ink Combination");
 noInk.addEventListener("click",async()=>{
