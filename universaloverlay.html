@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal TCG OBS Overlay · Test</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}#overlay{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}#notice{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:5px 10px;background:#18283bcc;color:white;border-radius:5px;font:12px Arial;display:none;pointer-events:none}</style></head><body>
+<iframe id="overlay" title="Current TCG game overlay" src="./lorcanaoverlay.html" scrolling="no"></iframe><div id="notice"></div>
+<script type="module">
+import {db} from './firebase.js';
+import {ref,onValue} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+const games=['lorcana','riftbound','onepiece','pokemon'];
+const frame=document.getElementById('overlay'),notice=document.getElementById('notice');
+const initial=new URLSearchParams(location.search).get('game');
+let active='lorcana';
+function show(game){if(!games.includes(game)||game===active)return;active=game;frame.src='./'+game+'overlay.html';}
+if(games.includes(initial)){active=initial;frame.src='./'+initial+'overlay.html';}
+onValue(ref(db,'lorcana/universalOverlayGame'),snapshot=>{const game=snapshot.val();if(games.includes(game))show(game);},error=>{console.error('Overlay game sync unavailable',error);notice.textContent='Overlay game sync unavailable';notice.style.display='block';});
+</script></body></html>
