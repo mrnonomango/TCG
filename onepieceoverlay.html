@@ -13,6 +13,13 @@
 .logo{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:210px;height:85px;object-fit:contain;filter:invert(1) grayscale(1);mix-blend-mode:screen}
 .timerBox{position:absolute;top:3px;left:50%;transform:translateX(-50%);min-width:185px;height:74px;background:linear-gradient(var(--primary),var(--base));border:2px solid var(--accent);border-radius:6px;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 6px #000}.round{font-size:21px;font-weight:800;max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time{font-size:36px;font-weight:900;line-height:1}
 #status{position:absolute;left:50%;top:114px;transform:translateX(-50%);padding:9px 15px;border:1px solid var(--accent);border-radius:7px;background:#071828;color:#fff;font-size:16px;display:none}
+
+/* Explicit balanced vertical positions for both broadcast side panels. */
+.playerInfo{top:329px;bottom:128px;justify-content:initial;display:block;}
+.playerInfo>.name{position:absolute;top:8px;left:0;right:0;}
+.playerInfo>.record{position:absolute;top:94px;left:0;right:0;}
+.playerInfo>.lifeGroup{position:absolute;top:195px;left:0;right:0;}
+.playerInfo>.leader{position:absolute;top:326px;left:50%;transform:translateX(-50%);width:150px;height:209px;}
 </style></head><body><div id="viewport"><div id="scene" class="scene">
 <section class="side left"><div class="camera"></div><div class="playerInfo"><div class="name" id="name1">Player 1</div><div class="record" id="record1">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life1">5</div></div><div class="leader" id="leader1"></div></div><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
 <section class="side right"><div class="camera"></div><div class="playerInfo"><div class="name" id="name2">Player 2</div><div class="record" id="record2">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life2">5</div></div><div class="leader" id="leader2"></div></div><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
