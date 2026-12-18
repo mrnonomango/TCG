@@ -18,4 +18,13 @@ select.addEventListener('change',()=>show(select.value));
 const query=new URLSearchParams(location.search).get('game');
 show(valid.includes(query)?query:(localStorage.getItem(key)||'lorcana'));
 })();
+</script><script type="module">
+import {db} from './firebase.js';
+import {ref,set} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+const select=document.getElementById('game');
+const status=document.createElement('span');status.id='overlaySyncStatus';status.style.cssText='font:12px Arial;color:#c7d9e7';status.setAttribute('role','status');document.querySelector('header').appendChild(status);
+const gameRef=ref(db,'lorcana/universalOverlayGame');
+async function publish(){status.textContent='Updating OBS overlay…';try{await set(gameRef,select.value);status.textContent='OBS overlay: '+select.options[select.selectedIndex].text+' ✓';}catch(error){console.error(error);status.textContent='OBS sync unavailable — overlay not switched';}}
+select.addEventListener('change',publish);
+status.textContent='OBS overlay follows game changes';
 </script></body></html>
