@@ -8,14 +8,42 @@ a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:
 </style></head><body>
 <header><strong>TCG Store · Player Tablet</strong><label for="game">Active game</label><select id="game" aria-label="Choose game"><option value="lorcana">Disney Lorcana</option><option value="riftbound">Riftbound</option><option value="onepiece">One Piece</option><option value="pokemon">Pokémon TCG</option></select><a id="open" target="_blank" rel="noopener">Open full page ↗</a></header>
 <iframe id="view" title="Selected game player tablet" allow="fullscreen"></iframe>
-<script>
-(function(){
+<script type="module">
+import {db} from './firebase.js';
+import {ref,onValue} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
 const valid=['lorcana','riftbound','onepiece','pokemon'];
 const key='tcg-universal-playertablet-game';
-function show(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'playertablet.html';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
-select.addEventListener('change',()=>show(select.value));
+const status=document.createElement('span');
+status.id='tabletSyncStatus';
+status.setAttribute('role','status');
+status.style.cssText='font:12px Arial;color:#c7d9e7';
+document.querySelector('header').appendChild(status);
+function show(game){
+ if(!valid.includes(game))return;
+ select.value=game;
+ localStorage.setItem(key,game);
+ const url=game+'playertablet.html';
+ if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);
+ open.href=url;
+}
+select.addEventListener('change',()=>{
+ show(select.value);
+ status.textContent='Manual selection · Will follow next staff game change';
+});
 const query=new URLSearchParams(location.search).get('game');
 show(valid.includes(query)?query:(localStorage.getItem(key)||'lorcana'));
-})();
+status.textContent='Connecting to staff game selection…';
+onValue(ref(db,'lorcana/universalOverlayGame'),snapshot=>{
+ const game=snapshot.val();
+ if(valid.includes(game)){
+  show(game);
+  status.textContent='Connected · Follows staff game changes';
+ }else{
+  status.textContent='Waiting for staff to select a game';
+ }
+},error=>{
+ console.error('Tablet game sync unavailable',error);
+ status.textContent='Sync unavailable · Use tablet dropdown';
+});
 </script></body></html>
