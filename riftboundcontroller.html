@@ -20,10 +20,140 @@ button:disabled{opacity:.45;cursor:not-allowed}.leader{display:flex;align-items:
 .theme.active{border-color:#b1e2ff}.swatches{display:flex;height:25px;gap:1px;margin-bottom:5px}.swatches i{flex:1}
 
 h1{color:#cfb579}.battlefieldButton img{width:55px;height:40px}#status{position:sticky;top:0;z-index:5;background:#09131ff5;padding:8px;border-radius:7px}.leader{min-height:49px}
+.roundPanel {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1px solid #b99445;
+  border-radius: 13px;
+  background: #172130;
+}
+.roundPanel .sectionTitle {
+  font-size: 17px;
+  font-weight: bold;
+  color: #f0c85b;
+  margin-bottom: 12px;
+}
+.roundPanel label {
+  display: block;
+  margin-bottom: 5px;
+  color: #e3c577;
+  font-size: 12px;
+  font-weight: bold;
+}
+.roundPanel input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #9b824b;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f7f7f7;
+  color: #101820;
+  font-size: 16px;
+}
+.roundPanel input:focus {
+  outline: 2px solid #f0c85b;
+}
+.roundPanel .timerDisplay {
+  text-align: center;
+  font-size: 43px;
+  font-weight: 900;
+  color: white;
+  margin: 8px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.roundPanel .timerInputs {
+  display: grid;
+  grid-template-columns: 1fr 105px;
+  gap: 9px;
+}
+.roundPanel .timerButtons {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 11px;
+}
+.roundPanel .timerBtn {
+  height: 45px;
+  border: none;
+  border-radius: 9px;
+  background: #254d71;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+.roundPanel .timerBtn.start {
+  background: #218044;
+}
+.roundPanel .timerBtn.pause {
+  background: #8b5b20;
+}
+.roundPanel .timerBtn.reset {
+  background: #713031;
+}
+.roundPanel .hint {
+  color: #aeb8c7;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 10px;
+}
+.roundPanel label{margin-top:0}.roundPanel .timerBtn{padding:0;opacity:1}.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 105px}@media(max-width:440px){.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 90px}}
 </style></head><body><main>
 <header><h1>RIFTBOUND STREAM CONTROL</h1><p>Tournament Staff Controller · TCG Store</p></header><div id="status" role="status" aria-live="polite">Connecting to Riftbound…</div><div id="players"></div>
 <section class="section"><h2>Match Controls</h2><div class="buttons"><button data-match id="resetPoints">Reset Both Points</button><button data-match id="resetWins">Reset Games</button></div>
-<label for="round">Round</label><input data-match id="round" maxlength="100" value="Round 1"><div class="timer" id="timer">60:00</div><label for="minutes">Set Timer Minutes</label><input data-match id="minutes" type="number" inputmode="numeric" min="0" max="999" value="60"><div class="timerButtons"><button data-match id="start" class="plus">Start</button><button data-match id="pause">Pause</button><button data-match id="resetTimer" class="minus">Reset</button></div><button data-match id="applyMinutes" style="width:100%">Apply Minutes</button></section>
+</section>
+<div class="roundPanel">
+  <div class="sectionTitle">Round Timer</div>
+
+  <div class="timerInputs">
+    <div>
+      <label for="round">Round Name</label>
+      <input data-match
+        id="round"
+        type="text" maxlength="100" value="Round 1"
+        placeholder="Round 1"
+        enterkeyhint="done"
+      >
+    </div>
+
+    <div>
+      <label for="minutes">Minutes</label>
+      <input data-match
+        id="minutes"
+        type="number" inputmode="numeric"
+        min="0"
+        max="999"
+        step="1"
+        value="60"
+        enterkeyhint="done"
+      >
+    </div>
+  </div>
+
+  <div id="timer" class="timerDisplay">
+    60:00
+  </div>
+
+  <div class="timerButtons">
+    <button data-match id="start" class="timerBtn start">
+      Start
+    </button>
+
+    <button data-match id="pause" class="timerBtn pause">
+      Pause
+    </button>
+
+    <button data-match id="resetTimer" class="timerBtn reset">
+      Reset
+    </button>
+  </div>
+
+  <div class="hint">
+    Enter minutes and press Done to set the timer.
+    The countdown will stay paused until you press Start.
+  </div>
+</div>
 <section class="section"><h2>Overlay Appearance</h2><div id="themes" class="themeGrid"></div></section><div id="picker"><button id="pickerClose">Back to Controller</button><iframe title="Choose Riftbound card" id="pickerFrame" src="about:blank"></iframe></div>
 </main><script type="module">
 import {regularCard} from './riftboundregularcards.js';
@@ -32,7 +162,7 @@ import {connectControls,bindText,cardPicker} from './riftboundcontrols.js';
 const $=id=>document.getElementById(id);let state=null,app=null,minutesDirty=false;
 for(const p of [2,1]){const section=document.createElement('section');section.className='panel';section.innerHTML='<h2>PLAYER '+p+' <span style="float:right">POINTS <span id="v'+p+'" class="value">0</span></span></h2><div class="row"><div><label for="name'+p+'">Player Name</label><input data-match id="name'+p+'" maxlength="80"></div><div><label for="record'+p+'">W-L-D</label><input data-match id="record'+p+'" maxlength="11" placeholder="0-0-0"></div></div><label>Legend (Champion)</label><button data-match class="leader" id="legend'+p+'">Search and select a Legend</button><label>Battlefield</label><button data-match class="leader battlefieldButton" id="battlefield'+p+'">Search and select a battlefield</button><label>Featured Card (full card image)</label><button data-match class="leader" id="regular'+p+'">Search and select a regular card</button><div class="controls"><div><label>ADJUST POINTS</label><div class="buttons"><button data-match class="minus" id="down'+p+'">−</button><button data-match class="plus" id="up'+p+'">+</button></div></div><div><label>GAME WINS</label><div class="dots" id="dots'+p+'">○ ○</div><button data-match class="win" id="win'+p+'">+ Game Win</button></div></div>'; $('players').append(section);}
 for(const[id,name,base,primary,accent]of themes){const b=document.createElement('button');b.className='theme';b.dataset.theme=id;b.dataset.match='';b.innerHTML='<span class="swatches"><i style="background:'+base+'"></i><i style="background:'+primary+'"></i><i style="background:'+accent+'"></i></span>'+name;b.onclick=()=>app.change({theme:id});$('themes').append(b);}
-function ready(value){document.querySelectorAll('[data-match]').forEach(el=>el.disabled=!value);if(value&&state){$('start').disabled=state.timer_running||remaining(state)===0;$('pause').disabled=!state.timer_running;}}
+function ready(value){document.querySelectorAll('[data-match]').forEach(el=>el.disabled=!value);}
 function setCard(button,code,kind){if(button.dataset.card===(code||''))return;button.dataset.card=code||'';button.replaceChildren();const card=getCard(code,kind);if(card){const img=document.createElement('img');img.src=card.imageUrl;img.alt='';img.onerror=()=>img.remove();button.append(img,document.createTextNode(card.name+' · Change'));}else button.textContent='Search and select a '+kind.toLowerCase();}
 async function setRegular(button,code){if(button.dataset.card===(code||''))return;button.dataset.card=code||'';button.textContent=code?'Loading '+code+'…':'Search and select a regular card';if(!code)return;try{const card=await regularCard(code);if(button.dataset.card!==code)return;if(!card){button.textContent=code+' · Change';return;}const img=document.createElement('img');img.src=card.imageUrl;img.alt='';img.onerror=()=>img.remove();button.replaceChildren(img,document.createTextNode(card.name+' · Change'));}catch{if(button.dataset.card===code)button.textContent=code+' · Change';}}
 function tick(){if(!state)return;$('timer').textContent=formatTime(remaining(state));ready(app?.ready||false);}
@@ -40,5 +170,28 @@ function render(s){state=s;for(const p of [1,2]){for(const field of ['name','rec
 ready(false);app=connectControls({render,ready,status:(text,error)=>{$('status').textContent=text;$('status').classList.toggle('warn',error);}});
 const picker=cardPicker({frame:$('pickerFrame'),container:$('picker'),back:$('pickerClose'),onSelect:({player,kind,code})=>app.change({['player'+player+'_'+(kind==='Legend'?'legend':kind==='Battlefield'?'battlefield':'regular')]:code})});
 for(const p of [1,2]){$('up'+p).onclick=()=>app.score('player'+p+'_points',1);$('down'+p).onclick=()=>app.score('player'+p+'_points',-1);$('win'+p).onclick=()=>app.score('player'+p+'_wins',1);$('legend'+p).onclick=()=>picker.open(p,'Legend');$('battlefield'+p).onclick=()=>picker.open(p,'Battlefield');$('regular'+p).onclick=()=>picker.open(p,'Regular');bindText(app,$('name'+p),'player'+p+'_name');bindText(app,$('record'+p),'player'+p+'_record',{debounce:false});}
-bindText(app,$('round'),'round_name');$('resetPoints').onclick=()=>app.change({player1_points:0,player2_points:0});$('resetWins').onclick=()=>app.change({player1_wins:0,player2_wins:0});$('start').onclick=()=>app.timer('start');$('pause').onclick=()=>app.timer('pause');$('resetTimer').onclick=()=>app.timer('reset');$('minutes').addEventListener('input',()=>minutesDirty=true);async function applyMinutes(){if(await app.timer('set',$('minutes').value))minutesDirty=false;}$('applyMinutes').onclick=applyMinutes;$('minutes').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyMinutes();}});setInterval(tick,250);document.addEventListener('visibilitychange',tick);
+bindText(app,$('round'),'round_name',{debounce:false});$('resetPoints').onclick=()=>app.change({player1_points:0,player2_points:0});$('resetWins').onclick=()=>app.change({player1_wins:0,player2_wins:0});$('start').onclick=()=>app.timer('start');$('pause').onclick=()=>app.timer('pause');$('resetTimer').onclick=()=>app.timer('reset');
+setInterval(tick,250);document.addEventListener('visibilitychange',tick);
+
+$('round').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
+});
+const minuteField=$('minutes');
+function applyTimerMinutes(){
+ const entered=Number(minuteField.value);
+ const minutes=Number.isFinite(entered)?Math.max(0,Math.min(999,Math.floor(entered))):60;
+ minuteField.value=minutes;
+ minutesDirty=false;app.timer('set',minutes);
+}
+minuteField.addEventListener('change',applyTimerMinutes);
+minuteField.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;
+ e.preventDefault();
+ // Blurring a changed input also emits change. Commit just once.
+ minuteField.removeEventListener('change',applyTimerMinutes);
+ minuteField.blur();
+ minuteField.addEventListener('change',applyTimerMinutes);
+ applyTimerMinutes();
+});
+minuteField.addEventListener('input',()=>minutesDirty=true);
 </script></body></html>

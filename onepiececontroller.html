@@ -20,16 +20,142 @@ button:disabled{opacity:.45;cursor:not-allowed}.leader{display:flex;align-items:
 .themeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .theme{background:#122235;border:2px solid #355b7b;padding:8px;font-size:12px}
 .theme.active{border-color:#b1e2ff}.swatches{display:flex;height:25px;gap:1px;margin-bottom:5px}.swatches i{flex:1}
+.roundPanel {
+  margin-top: 13px;
+  padding: 14px;
+  border: 1px solid #b99445;
+  border-radius: 13px;
+  background: #172130;
+}
+.roundPanel .sectionTitle {
+  font-size: 17px;
+  font-weight: bold;
+  color: #f0c85b;
+  margin-bottom: 12px;
+}
+.roundPanel label {
+  display: block;
+  margin-bottom: 5px;
+  color: #e3c577;
+  font-size: 12px;
+  font-weight: bold;
+}
+.roundPanel input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #9b824b;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f7f7f7;
+  color: #101820;
+  font-size: 16px;
+}
+.roundPanel input:focus {
+  outline: 2px solid #f0c85b;
+}
+.roundPanel .timerDisplay {
+  text-align: center;
+  font-size: 43px;
+  font-weight: 900;
+  color: white;
+  margin: 8px 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+.roundPanel .timerInputs {
+  display: grid;
+  grid-template-columns: 1fr 105px;
+  gap: 9px;
+}
+.roundPanel .timerButtons {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 11px;
+}
+.roundPanel .timerBtn {
+  height: 45px;
+  border: none;
+  border-radius: 9px;
+  background: #254d71;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+.roundPanel .timerBtn.start {
+  background: #218044;
+}
+.roundPanel .timerBtn.pause {
+  background: #8b5b20;
+}
+.roundPanel .timerBtn.reset {
+  background: #713031;
+}
+.roundPanel .hint {
+  color: #aeb8c7;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 10px;
+}
+.roundPanel label{margin-top:0}.roundPanel .timerBtn{padding:0;opacity:1}.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 105px}@media(max-width:440px){.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 90px}}
 </style></head><body><main>
 <header><h1>ONE PIECE STREAM CONTROL</h1><p>Tournament Staff Controller · TCG Store</p></header>
 <div id="status">Connecting to One Piece room…</div>
 <div id="players"></div>
 <section class="section"><h2>Match Controls</h2><div class="buttons"><button id="resetLife">Reset Both Life</button><button id="resetWins">Reset Games</button></div>
-<label for="round">Round</label><input id="round" maxlength="100" value="Round 1">
-<div class="timer" id="timer">60:00</div>
-<label for="minutes">Set Timer Minutes</label><input id="minutes" type="number" inputmode="numeric" min="0" max="999" value="60">
-<div class="timerButtons"><button id="start" class="plus">Start</button><button id="pause">Pause</button><button id="resetTimer" class="minus">Reset</button></div>
-<button id="applyMinutes" style="width:100%">Apply Minutes</button></section>
+</section>
+<div class="roundPanel">
+  <div class="sectionTitle">Round Timer</div>
+
+  <div class="timerInputs">
+    <div>
+      <label for="round">Round Name</label>
+      <input
+        id="round"
+        type="text" maxlength="100" value="Round 1"
+        placeholder="Round 1"
+        enterkeyhint="done"
+      >
+    </div>
+
+    <div>
+      <label for="minutes">Minutes</label>
+      <input
+        id="minutes"
+        type="number" inputmode="numeric"
+        min="0"
+        max="999"
+        step="1"
+        value="60"
+        enterkeyhint="done"
+      >
+    </div>
+  </div>
+
+  <div id="timer" class="timerDisplay">
+    60:00
+  </div>
+
+  <div class="timerButtons">
+    <button id="start" class="timerBtn start">
+      Start
+    </button>
+
+    <button id="pause" class="timerBtn pause">
+      Pause
+    </button>
+
+    <button id="resetTimer" class="timerBtn reset">
+      Reset
+    </button>
+  </div>
+
+  <div class="hint">
+    Enter minutes and press Done to set the timer.
+    The countdown will stay paused until you press Start.
+  </div>
+</div>
 <section class="section"><h2>Overlay Appearance</h2><div id="themes" class="themeGrid"></div></section>
 <div id="picker"><button id="pickerClose">Back to Controller</button><iframe title="One Piece Leader card search" id="pickerFrame" src="about:blank"></iframe></div>
 </main><script type="module">
@@ -80,7 +206,7 @@ $("pickerClose").onclick=closePicker;
 window.addEventListener("message",event=>{if(event.origin!==location.origin||event.source!==$("pickerFrame").contentWindow||event.data?.type!=="tcgstore:onepiece-leader-selected")return;const card=event.data.card;closePicker();change({["player"+pickerPlayer+"_leader"]:card});});
 $("resetLife").onclick=()=>change({player1_life:5,player2_life:5});
 $("resetWins").onclick=()=>change({player1_wins:0,player2_wins:0});
-$("round").addEventListener("change",()=>change({round_name:$("round").value}));
+$("round").addEventListener("change",()=>change({round_name:($("round").value=$("round").value.trim()||"Round 1")}));
 
 
 
@@ -97,7 +223,28 @@ async function controlClock(action){
  if(!saved&&action==="start")status("Timer already running or at zero",true);
  }catch(e){status(e.message,true)}
 }
-for(const [id,action] of Object.entries({start:"start",pause:"pause",resetTimer:"reset",applyMinutes:"set"}))$(id).onclick=()=>controlClock(action);
+for(const [id,action] of Object.entries({start:"start",pause:"pause",resetTimer:"reset"}))$(id).onclick=()=>controlClock(action);
 setInterval(()=>{if(state)$("timer").textContent=clockText()},250);
 onValue(onepieceRef,s=>{state={...onepieceDefaults,...s.val()};render();status('Connected · TCG Store One Piece');},()=>status('Connection unavailable',true));
+
+$('round').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}
+});
+const minuteField=$('minutes');
+function applyTimerMinutes(){
+ const entered=Number(minuteField.value);
+ const minutes=Number.isFinite(entered)?Math.max(0,Math.min(999,Math.floor(entered))):60;
+ minuteField.value=minutes;
+ controlClock('set');
+}
+minuteField.addEventListener('change',applyTimerMinutes);
+minuteField.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;
+ e.preventDefault();
+ // Blurring a changed input also emits change. Commit just once.
+ minuteField.removeEventListener('change',applyTimerMinutes);
+ minuteField.blur();
+ minuteField.addEventListener('change',applyTimerMinutes);
+ applyTimerMinutes();
+});
 </script></body></html>
