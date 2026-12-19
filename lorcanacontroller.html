@@ -997,7 +997,7 @@ body{padding-bottom:35px}
 </div>
 
 <script type="module">
-import {clockNow,clockAction,watchClock} from './shared-clock.js';
+import {clockNow,clockAction,watchClock} from './shared-clock.js?v=roundsync4';
 
 import {db,ref,onValue,set,update,runTransaction,requireLogin} from './firebase.js';
 await requireLogin();
