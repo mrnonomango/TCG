@@ -13,7 +13,7 @@ a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:
 const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
 const valid=['lorcana','riftbound','onepiece','pokemon'];
 const key='tcg-universal-controller-game';
-function show(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'controller.html?timer=3';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
+function show(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'controller.html?timer=4';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
 select.addEventListener('change',()=>show(select.value));
 const query=new URLSearchParams(location.search).get('game');
 show(valid.includes(query)?query:(localStorage.getItem(key)||'lorcana'));
