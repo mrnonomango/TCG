@@ -654,6 +654,20 @@ input:focus {
 .lorcanaThemeSwatches{display:flex;height:25px;margin-bottom:8px;border-radius:5px;overflow:hidden}
 .lorcanaThemeSwatches i{flex:1}
 .noInkOption{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal;overflow:hidden;font-size:clamp(12px,1.35vw,19px);font-weight:900;line-height:1.1;color:#f0c85b;text-align:center;padding:6px;background:#172132}.noInkOption span{display:block;max-width:100%;overflow-wrap:break-word}
+
+/* Staff controller sizing aligned with Riftbound; game-specific controls retained. */
+body{padding-bottom:35px}
+.header h1{font-size:22px;margin:6px 0}
+.subtitle{margin:5px 0 15px}
+.status{font-size:16px;min-height:20px;margin:10px 0;padding:8px}
+.player{padding:14px;margin:12px 0;border-radius:13px}
+.playerHeader{margin-bottom:11px}
+.infoRow{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin:10px 0}
+.player label{margin:7px 0 5px}
+.player input{height:auto;padding:11px 10px}
+.controlsRow{margin-top:12px}
+.section:not(.roundPanel){margin:12px 0;padding:14px}
+@media(max-width:360px){body{padding-inline:7px}.player{padding:14px}}
 </style>
 </head>
 
