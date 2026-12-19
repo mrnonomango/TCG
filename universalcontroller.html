@@ -5,7 +5,7 @@ body{display:flex;flex-direction:column}header{display:flex;align-items:center;g
 strong{font-size:15px;white-space:nowrap}label{font-size:13px;color:#cbd9e6}select{min-width:160px;flex:1;max-width:290px;padding:10px 12px;border-radius:8px;border:1px solid #49718b;background:#142d43;color:white;font-size:16px}
 a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:0;width:100%;flex:1;min-height:0;background:#07131f}
 @media(max-width:440px){header{gap:7px;padding:7px 9px}strong{width:100%}label{display:none}select{min-width:0;max-width:none}}
-</style></head><body>
+body,iframe{background:#0b111a}header{background:#172130;border-color:#b99445}strong,a{color:#f0c85b}select{background:#183851;border-color:#b99445}</style></head><body>
 <header><strong>TCG Store · Staff Controller</strong><label for="game">Active game</label><select id="game" aria-label="Choose game"><option value="lorcana">Disney Lorcana</option><option value="riftbound">Riftbound</option><option value="onepiece">One Piece</option><option value="pokemon">Pokémon TCG</option></select><a id="open" target="_blank" rel="noopener">Open full page ↗</a></header>
 <iframe id="view" title="Selected game staff controller" allow="fullscreen"></iframe>
 <script>
@@ -13,7 +13,7 @@ a{color:#bde5ff;font-size:13px;text-decoration:none}iframe{display:block;border:
 const select=document.getElementById('game'),frame=document.getElementById('view'),open=document.getElementById('open');
 const valid=['lorcana','riftbound','onepiece','pokemon'];
 const key='tcg-universal-controller-game';
-function show(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'controller.html?timer=4';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
+function show(game){if(!valid.includes(game))game='lorcana';select.value=game;localStorage.setItem(key,game);const url=game+'controller.html?timer=5';if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);open.href=url;}
 select.addEventListener('change',()=>show(select.value));
 const query=new URLSearchParams(location.search).get('game');
 show(valid.includes(query)?query:(localStorage.getItem(key)||'lorcana'));
