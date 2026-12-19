@@ -101,6 +101,28 @@ button:disabled{opacity:.45;cursor:not-allowed}.leader{display:flex;align-items:
 .roundPanel label{margin-top:0}.roundPanel .timerBtn{padding:0;opacity:1}.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 105px}@media(max-width:360px){.roundPanel .timerInputs{grid-template-columns:minmax(0,1fr) 90px}}
 
 @media(max-width:360px){body{padding-inline:7px}}
+
+/* Unified Lorcana staff palette: visual only. */
+body{background:#0b111a;color:white}
+h1{color:#f0c85b}header p{color:#aab5c1}
+#status{color:#9ca8b8;background:#0b111a}
+.panel{border-color:#d6ae4d;background:linear-gradient(180deg,#213750 0%,#152335 48%,#101a29 100%);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#players .panel:first-child{border-color:#c19e5a;background:linear-gradient(180deg,#302a43 0%,#1c2235 48%,#111827 100%)}
+.panel h2{color:#f5cd67}
+.value{color:white;text-shadow:0 0 10px rgba(50,160,255,.75)}
+#players .panel:first-child .value{text-shadow:0 0 10px rgba(175,100,240,.65)}
+.section{border-color:#b99445;background:#172130}
+.section h2{color:#f0c85b}
+label{color:#e3c577}
+input,select{border-color:#9b824b;background:#f7f7f7;color:#101820}
+input:focus,select:focus{outline:2px solid #f0c85b}
+button{background:#254d71}
+.leader{background:#183851;border-color:#b99445;color:#f0c85b}
+.plus{background:#208343}.minus{background:#a52b35}.win{background:#d6af40;color:#111}
+.dots{color:#f0c85b}
+.theme{background:#142338;border-color:#56667a}.theme.active{border-color:#ffd766;box-shadow:0 0 0 2px #ffd76655}
+#picker{background:rgba(3,7,12,.96)}#picker iframe{border-color:#b99445;background:#0b111a}#pickerClose{background:#792e32}
+.roundPanel .timerBtn.start{background:#218044}.roundPanel .timerBtn.pause{background:#8b5b20}.roundPanel .timerBtn.reset{background:#713031}
 </style></head><body><main>
 <header><h1>POKÉMON STREAM CONTROL</h1><p>Tournament Staff Controller · TCG Store</p></header>
 <div id="status">Connecting to Pokémon room…</div>
