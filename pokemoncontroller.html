@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.leader{display:flex;align-items:
 <section class="section"><h2>Overlay Appearance</h2><div id="themes" class="themeGrid"></div></section>
 <div id="picker"><button id="pickerClose">Back to Controller</button><iframe title="Pokémon Pokémon card search" id="pickerFrame" src="about:blank"></iframe></div>
 </main><script type="module">
+import {clockText,clockAction,watchClock} from './shared-clock.js';
 import {pokemonRef,pokemonDefaults,onValue,update,runTransaction,adjustScore,safeCard} from './pokemondata.js';
 const $=id=>document.getElementById(id);
 
@@ -42,7 +43,7 @@ async function score(field,delta,max){try{await adjustScore(field,delta,max);}ca
 let state=null,version=0,busy=false,inFlight=false,pickerPlayer=1;
 function status(s,error=false){$("status").textContent=s;$("status").className=error?"warn":"";}
 function fmt(n){n=Math.max(0,Math.floor(n));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
-function remaining(){if(!state)return 3600;return Math.max(0,state.timer_remaining_seconds-(state.timer_running&&state.timer_started_at?Math.floor((Date.now()-state.timer_started_at)/1000):0));}
+
 for(const p of [2,1]){
  const section=document.createElement("section");section.className="panel";section.innerHTML='<h2>PLAYER '+p+' <span style="float:right">PRIZES <span id="v'+p+'" class="value">6</span></span></h2><div class="row"><div><label for="name'+p+'">Player Name</label><input id="name'+p+'" maxlength="80"></div><div><label for="record'+p+'">W-L-D</label><input id="record'+p+'" maxlength="11"></div></div><label>Featured Card</label><button class="leader" id="leader'+p+'">Search and select a card</button><div class="controls"><div><label>ADJUST PRIZES</label><div class="buttons"><button class="minus" id="down'+p+'">−</button><button class="plus" id="up'+p+'">+</button></div></div><div><label>GAME WINS</label><div class="dots" id="dots'+p+'">○ ○</div><button class="win" id="win'+p+'">+ Game Win</button></div></div>';
  $("players").append(section);
@@ -69,7 +70,7 @@ function render(){if(!state)return;
  if(leader){const img=document.createElement("img");const proxy=cardImage(leader.image);img.src=proxy;img.referrerPolicy="no-referrer";img.dataset.fallback=proxy!==leader.image?leader.image:"";img.onerror=()=>{if(img.dataset.fallback){img.src=img.dataset.fallback;img.dataset.fallback="";}else img.style.display="none";};img.alt="";$("leader"+p).append(img,document.createTextNode(leader.name+" · Change"));}else $("leader"+p).textContent="Search and select a card";
  }
  if(document.activeElement!==$("round"))$("round").value=state.round_name;
- $("timer").textContent=fmt(remaining());
+ $("timer").textContent=clockText();
  document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===state.theme));
 }
 async function change(changes){if(!state||busy)return;busy=true;try{await update(pokemonRef,changes);status('Saved');}catch(e){status('Could not save. Check your connection.',true);}finally{busy=false;}}
@@ -81,10 +82,23 @@ window.addEventListener("message",event=>{if(event.origin!==location.origin||eve
 $("resetLife").onclick=()=>change({player1_prizes:6,player2_prizes:6});
 $("resetWins").onclick=()=>change({player1_wins:0,player2_wins:0});
 $("round").addEventListener("change",()=>change({round_name:$("round").value}));
-$("start").onclick=()=>{if(!state||remaining()===0)return status("Timer is at 0:00. Reset it first.",true);change({timer_remaining_seconds:remaining(),timer_running:true,timer_started_at:Date.now()})};
-$("pause").onclick=()=>change({timer_remaining_seconds:remaining(),timer_running:false,timer_started_at:null});
-$("resetTimer").onclick=()=>change({timer_remaining_seconds:state.timer_duration_seconds,timer_running:false,timer_started_at:null});
-$("applyMinutes").onclick=()=>{const m=Number($("minutes").value);if(!Number.isInteger(m)||m<0||m>999)return status("Choose 0–999 minutes",true);change({timer_duration_seconds:m*60,timer_remaining_seconds:m*60,timer_running:false,timer_started_at:null})};
-setInterval(()=>{if(state)$("timer").textContent=fmt(remaining())},250);
+
+
+
+
+let clockDuration;
+watchClock(s=>{
+ if(s&&s.duration!==clockDuration){
+  clockDuration=s.duration;
+  if(document.activeElement!==$("minutes"))$("minutes").value=s.duration/60;
+ }
+});
+async function controlClock(action){
+ try{const saved=await clockAction(action,$("minutes").value);
+ if(!saved&&action==="start")status("Timer already running or at zero",true);
+ }catch(e){status(e.message,true)}
+}
+for(const [id,action] of Object.entries({start:"start",pause:"pause",resetTimer:"reset",applyMinutes:"set"}))$(id).onclick=()=>controlClock(action);
+setInterval(()=>{if(state)$("timer").textContent=clockText()},250);
 onValue(pokemonRef,s=>{state={...pokemonDefaults,...s.val()};render();status('Connected · TCG Store Pokémon');},()=>status('Pokémon data unavailable. Check database rules and connection.',true));
 </script></body></html>

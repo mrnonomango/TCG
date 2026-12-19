@@ -176,6 +176,7 @@ body{height:100dvh;display:flex;flex-direction:column;touch-action:manipulation}
 </div>
 
 <script type="module">
+import {clockNow} from './shared-clock.js';
 
 import {db,ref,onValue,set,update,runTransaction,requireLogin} from './firebase.js';
 await requireLogin();
@@ -195,7 +196,7 @@ const timerRef=ref(db,"timer");
 const p1InksRef=ref(db,"p1Inks");
 const p2InksRef=ref(db,"p2Inks");
 
-const DEFAULT_RESET=3300;
+const DEFAULT_RESET=3600;
 const DEFAULT_ROUND_NAME="Round 1";
 
 let timerData={
@@ -411,7 +412,7 @@ function getTimerRemaining(){
 
  if(timerData.running&&Number(timerData.startedAt)>0){
   const elapsed=Math.floor(
-   (Date.now()-Number(timerData.startedAt))/1000
+   (clockNow()-Number(timerData.startedAt))/1000
   );
 
   remaining=Math.max(0,remaining-elapsed);

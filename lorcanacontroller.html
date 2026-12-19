@@ -981,6 +981,7 @@ input:focus {
 </div>
 
 <script type="module">
+import {clockNow,clockAction,watchClock} from './shared-clock.js';
 
 import {db,ref,onValue,set,update,runTransaction,requireLogin} from './firebase.js';
 await requireLogin();
@@ -1840,7 +1841,7 @@ function currentRemaining() {
       ? Math.max(
           0,
           Math.floor(
-            (Date.now()-startedAt)/1000
+            (clockNow()-startedAt)/1000
           )
         )
       : 0;
@@ -1902,7 +1903,13 @@ $("roundInput").addEventListener("keydown",event => {
   }
 });
 
-/* SET MINUTES */
+let lastDuration;
+watchClock(s=>{
+ if(s&&s.duration!==lastDuration){
+  lastDuration=s.duration;
+  if(document.activeElement!==$("minutesInput"))$("minutesInput").value=s.duration/60;
+ }
+});
 
 async function applyMinutes() {
   const entered = Number($("minutesInput").value);
@@ -1914,13 +1921,7 @@ async function applyMinutes() {
   $("minutesInput").value = minutes;
 
   try {
-    await update(timerRef,{
-      roundName:
-        $("roundInput").value.trim() || "Round 1",
-      remaining:minutes*60,
-      running:false,
-      startedAt:0
-    });
+    await clockAction("set",minutes);
 
     setStatus(
       "Timer set to "+formatTime(minutes*60)
@@ -1955,13 +1956,7 @@ $("startTimer").addEventListener("click",async () => {
   }
 
   try {
-    await update(timerRef,{
-      roundName:
-        $("roundInput").value.trim() || "Round 1",
-      remaining,
-      running:true,
-      startedAt:Date.now()
-    });
+    await clockAction("start");
 
     setStatus("Timer started");
   } catch(error) {
@@ -1975,11 +1970,7 @@ $("pauseTimer").addEventListener("click",async () => {
   if(!timerState.running) return;
 
   try {
-    await update(timerRef,{
-      remaining:currentRemaining(),
-      running:false,
-      startedAt:0
-    });
+    await clockAction("pause");
 
     setStatus("Timer paused");
   } catch(error) {
@@ -1990,10 +1981,9 @@ $("pauseTimer").addEventListener("click",async () => {
 /* RESET TIMER */
 
 $("resetTimer").addEventListener("click",async () => {
-  await applyMinutes();
+  try{await clockAction("reset")}catch(e){setStatus("Could not reset timer",true)}
 });
 
 </script>
 </body>
 </html>
-

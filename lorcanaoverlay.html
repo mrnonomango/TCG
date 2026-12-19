@@ -659,6 +659,7 @@ html[data-lorcana-theme] .round-name,html[data-lorcana-theme] .time{text-shadow:
 </div>
 
 <script type="module">
+import {clockNow} from './shared-clock.js';
 
 import {db,ref,onValue,set,update,runTransaction,requireLogin} from './firebase.js';
 const lorcanaThemes = [["gold-blue", "Gold & Blue", "#123150", "#f3c44f", "#f0c85b"], ["deep-ocean", "Deep Ocean", "#071828", "#115a96", "#3196d3"], ["blood-red", "Blood Red", "#1b090d", "#801b29", "#d33d4d"], ["black-gold", "Black & Gold", "#101114", "#343236", "#d6a43a"], ["dark-emerald", "Dark Emerald", "#071d19", "#145d48", "#31a47b"], ["imperial-purple", "Imperial Purple", "#170d26", "#492573", "#9864c4"], ["gunmetal", "Gunmetal", "#0d141a", "#303f4c", "#8aa2b4"]];
@@ -958,7 +959,7 @@ function renderTimer() {
       ? Math.max(
           0,
           Math.floor(
-            (Date.now() - startedAt) / 1000
+            (clockNow() - startedAt) / 1000
           )
         )
       : 0;
@@ -990,4 +991,3 @@ renderTimer();
 </script>
 </body>
 </html>
-
