@@ -10,7 +10,7 @@ onValue(databaseRef(db,'.info/serverTimeOffset'),s=>{offset=Number(s.val())||0})
 const valid=n=>Number.isFinite(n)&&n>=0;
 function read(raw){
  const s=raw||{};
- return {...s,remaining:valid(s.remaining)?s.remaining:3600,
+ return {...s,roundName:typeof s.roundName==='string'&&s.roundName.trim()?s.roundName:'Round 1',remaining:valid(s.remaining)?s.remaining:3600,
  duration:valid(s.duration)?s.duration:3600,
  running:s.running===true&&s.startedAt>0};
 }
@@ -45,4 +45,10 @@ export async function clockAction(action,minutes){
   return {...s,running:false,startedAt:0,remaining:action==='pause'?n:s.duration}
  });
  return result.committed
+}
+
+export async function setRoundName(name){
+ if(!current)throw Error('Waiting for the shared timer');
+ const roundName=String(name).trim()||'Round 1';
+ return (await runTransaction(clock,raw=>({...read(raw),roundName}))).committed;
 }
