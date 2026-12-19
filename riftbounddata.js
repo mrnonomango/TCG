@@ -4,7 +4,7 @@ import {normalize,applyPatch,scoreState,timerState,seconds} from './riftboundsta
 export {defaults,formatTime} from './riftboundstate.js';
 export {getCard,themes} from './riftboundcatalog.js';
 export const riftboundRef=databaseRef(db,'riftbound');
-import {clockAction,clockNow,watchClock,setRoundName} from './shared-clock.js';
+import {clockAction,clockNow,watchClock,setRoundName} from './shared-clock.js?v=roundsync4';
 export const serverNow=clockNow;
 export const remaining=s=>seconds(s,serverNow());
 export const watchMatch=(callback,onError)=>{
