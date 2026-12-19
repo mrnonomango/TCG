@@ -1,4 +1,4 @@
-import {watchMatch,watchConnection,save,adjustScore,timer,getCard} from './riftbounddata.js';
+import {watchMatch,watchConnection,save,adjustScore,timer,getCard} from './riftbounddata.js?v=roundsync4';
 export function connectControls({render,status,ready}){
  let state=null,online=false,allowed=false,problem='',pending=0;
  function refresh(){ready(allowed&&online);status(problem||(!allowed?'Connecting to Riftbound…':!online?'Reconnecting…':pending?'Saving…':'Connected · TCG Store Riftbound'),!!problem);}
