@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><title>Top Choice Gaming | Intermission</title><style>@font-face{font-family:"Barlow Condensed";src:url(scenes/type.ttf);font-weight:700}body{margin:0;background:#09090c}svg{display:block;width:100vw;height:100vh}.clock{font-variant-numeric:tabular-nums}nav{position:fixed;bottom:1%;left:50%;transform:translateX(-50%);opacity:.15}nav:hover{opacity:1}nav{opacity:0}button{background:#222;color:white;border:1px solid #888;padding:9px 17px;cursor:pointer}button.active{background:#c21d1e}</style><main></main><nav></nav><script>const games=[['Pokémon','',''],['Riftbound','',''],['One Piece','',''],['Cyberpunk','',''],['Lorcana','','']];
-const demoSeconds=300,slideSeconds=6;
+const slideSeconds=6;
 const logos=["scenes/pokemon.png", "scenes/riftbound.png", "scenes/onepiece.png", "scenes/cyberpunk.png", "scenes/lorcana.png"];const shop="scenes/shop.png",local=["scenes/pokemon.jpg", "scenes/riftbound.jpg", "scenes/onepiece.jpg", "scenes/cyberpunk.jpg", "scenes/lorcana.jpg"];
 const preload=[...logos,...local,shop].map(src=>{const image=new Image();image.src=src;return image});const gold='#ffbe27',red='#da2624',white='#fff8eb',black='#100f13';
 function draw(mode,i){
@@ -27,24 +27,14 @@ if(i===1)mark(1240,598,580,250);else mark(1300,634,500,210);schedule(1560,902,'m
 }
 return s+'</svg>'}
 const main=document.querySelector('main'),began=Date.now();
-let end=began+300000,hold=null,last=-1,offset=0;
-function remaining(){return hold===null?Math.max(0,end-Date.now()):hold}
+let last=-1,offset=0,clockText='--:--';
 function tick(){
- const i=(Math.floor((Date.now()-began)/6000)+offset)%5;
+ const i=(Math.floor((Date.now()-began)/(1000*slideSeconds))+offset)%games.length;
  if(i!==last){main.innerHTML=draw(1,i);last=i}
- const n=Math.ceil(remaining()/1000);
- main.querySelector('.clock').textContent=[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
+ main.querySelector('.clock').textContent=clockText;
 }
-onkeydown=e=>{
- if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
- const k=e.key.toLowerCase();
- if(k===' '){if(hold===null)hold=remaining();else{end=Date.now()+hold;hold=null}}
- else if(k==='r'){end=Date.now()+300000;hold=null}
- else if(k==='arrowup'||k==='arrowdown'){
- const v=Math.min(5940000,Math.max(0,remaining()+(k==='arrowup'?60000:-60000)));
- if(hold===null)end=Date.now()+v;else hold=v
- }else if(k==='arrowright')offset++;else return;
- e.preventDefault();tick()
-};
-tick();setInterval(tick,200)
+onkeydown=e=>{if(e.key==='ArrowRight'&&!e.repeat){offset++;tick()}};
+tick();setInterval(tick,200);
+import('./scene-clock.js').then(m=>m.followClock(value=>{clockText=value;tick()}))
+ .catch(error=>console.error('Match timer unavailable',error));
 </script>
