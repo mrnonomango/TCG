@@ -161,7 +161,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.leader{display:flex;align-items:
 <section class="section"><h2>Overlay Appearance</h2><div id="themes" class="themeGrid"></div></section>
 <div id="picker"><button id="pickerClose">Back to Controller</button><iframe title="One Piece Leader card search" id="pickerFrame" src="about:blank"></iframe></div>
 </main><script type="module">
-import {clockText,clockAction,watchClock,setRoundName} from './shared-clock.js';
+import {clockText,clockAction,watchClock,setRoundName} from './shared-clock.js?v=roundsync4';
 import {onepieceRef,onepieceDefaults,onValue,update,runTransaction,requireLogin} from './firebase.js';
 const $=id=>document.getElementById(id);
 await requireLogin();
@@ -214,6 +214,7 @@ $("round").addEventListener("change",async()=>{try{await setRoundName($("round")
 
 
 let clockDuration;
+$("round").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("round").blur();}});
 watchClock(s=>{
  if(s&&document.activeElement!==$("round"))$("round").value=s.roundName||"Round 1";
  if(s&&s.duration!==clockDuration){
