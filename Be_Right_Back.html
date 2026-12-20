@@ -44,10 +44,54 @@ schedule(1550);
 return s+'</svg>'}
 const main=document.querySelector('main'),began=Date.now();
 let last=-1,offset=0,clockText='--:--';
+let finishWipe;
+function showGame(i){
+ finishWipe?.();
+ const old=main.firstElementChild;
+ main.insertAdjacentHTML('beforeend',draw(1,i).replace(/(id="|url\(#)(dots|fade)/g,'$1$2'+i));
+ const next=main.lastElementChild;
+ if(!old || matchMedia('(prefers-reduced-motion: reduce)').matches){
+  old?.remove();
+  return;
+ }
+ next.style.position='absolute';
+ next.style.inset='0';
+ const layer=document.createElementNS(next.namespaceURI,'g');
+ while(next.children.length>1)layer.append(next.children[1]);
+ next.append(layer);
+ layer.setAttribute('clip-path','url(#reveal)');
+ next.querySelector('defs').insertAdjacentHTML('beforeend','<clipPath id="reveal"><path d="M0 0 H1500 V1080 H-400 Z"/></clipPath>');
+ next.insertAdjacentHTML('beforeend','<g id="edge"><path fill="#100f13" d="M0 0h84l-400 1080h-84Z"/><path fill="#c21d1e" d="M7 0h48l-400 1080h-48Z"/><path fill="#ffbe27" d="M68 0h16l-400 1080h-16Z"/></g>');
+ const mask=next.querySelector('#reveal'),edge=next.querySelector('#edge');
+ let frame;
+ finishWipe=()=>{
+  cancelAnimationFrame(frame);
+  old.remove();
+  layer.removeAttribute('clip-path');
+  mask.remove();
+  edge.remove();
+  next.removeAttribute('style');
+  finishWipe=null;
+ };
+ const start=performance.now();
+ function advance(now){
+  const t=Math.max(0,(now-start)/900);
+  if(t>=1)return finishWipe();
+  const x=2320-970*t*t*(3-2*t);
+  mask.firstElementChild.setAttribute('transform','translate('+x+' 0)');
+  edge.setAttribute('transform','translate('+x+' 0)');
+  edge.setAttribute('opacity',Math.min(1,(1-t)*5));
+  frame=requestAnimationFrame(advance);
+ }
+ advance(start);
+}
 function tick(){
  const i=(Math.floor((Date.now()-began)/(1000*slideSeconds))+offset)%games.length;
- if(i!==last){main.innerHTML=draw(1,i);last=i}
- main.querySelector('.clock').textContent=clockText;
+ if(i!==last){
+  showGame(i);
+  last=i;
+ }
+ main.querySelectorAll('.clock').forEach(el=>{if(el.textContent!==clockText)el.textContent=clockText});
 }
 onkeydown=e=>{if(e.key==='ArrowRight'&&!e.repeat){offset++;tick()}};
 tick();setInterval(tick,200);
