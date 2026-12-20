@@ -44,46 +44,37 @@ schedule(1550);
 return s+'</svg>'}
 const main=document.querySelector('main'),began=Date.now();
 let last=-1,offset=0,clockText='--:--';
-let finishWipe;
+let fadeFrame;
 function showGame(i){
- finishWipe?.();
- const old=main.firstElementChild;
- main.insertAdjacentHTML('beforeend',draw(1,i).replace(/(id="|url\(#)(dots|fade)/g,'$1$2'+i));
- const next=main.lastElementChild;
- if(!old || matchMedia('(prefers-reduced-motion: reduce)').matches){
-  old?.remove();
+ cancelAnimationFrame(fadeFrame);
+ const slide=draw(1,i);
+ if(!main.firstElementChild || matchMedia('(prefers-reduced-motion: reduce)').matches){
+  main.innerHTML=slide;
   return;
  }
- next.style.position='absolute';
- next.style.inset='0';
- const layer=document.createElementNS(next.namespaceURI,'g');
- while(next.children.length>1)layer.append(next.children[1]);
- next.append(layer);
- layer.setAttribute('clip-path','url(#reveal)');
- next.querySelector('defs').insertAdjacentHTML('beforeend','<clipPath id="reveal"><path d="M0 0 H1500 V1080 H-400 Z"/></clipPath>');
- next.insertAdjacentHTML('beforeend','<g id="edge"><path fill="#100f13" d="M0 0h84l-400 1080h-84Z"/><path fill="#c21d1e" d="M7 0h48l-400 1080h-48Z"/><path fill="#ffbe27" d="M68 0h16l-400 1080h-16Z"/></g>');
- const mask=next.querySelector('#reveal'),edge=next.querySelector('#edge');
- let frame;
- finishWipe=()=>{
-  cancelAnimationFrame(frame);
-  old.remove();
-  layer.removeAttribute('clip-path');
-  mask.remove();
-  edge.remove();
-  next.removeAttribute('style');
-  finishWipe=null;
- };
- const start=performance.now();
- function advance(now){
-  const t=Math.max(0,(now-start)/900);
-  if(t>=1)return finishWipe();
-  const x=2320-970*t*t*(3-2*t);
-  mask.firstElementChild.setAttribute('transform','translate('+x+' 0)');
-  edge.setAttribute('transform','translate('+x+' 0)');
-  edge.setAttribute('opacity',Math.min(1,(1-t)*5));
-  frame=requestAnimationFrame(advance);
+ function shade(){
+  const svg=main.firstElementChild;
+  svg.insertAdjacentHTML('beforeend','<path class="shade" d="M1350 0H1920V1080H950Z" fill="#09090c" opacity="0"/>');
+  return svg.lastElementChild;
  }
- advance(start);
+ let veil=main.querySelector('.shade') || shade();
+ const initial=Number(veil.getAttribute('opacity'));
+ const start=performance.now(),out=450*(1-initial);
+ let swapped=false;
+ function animate(now){
+  const elapsed=Math.max(0,now-start);
+  if(elapsed>=out && !swapped){
+   main.innerHTML=slide;
+   main.querySelector('.clock').textContent=clockText;
+   veil=shade();
+   swapped=true;
+  }
+  const t=swapped?1-(elapsed-out)/450:initial+elapsed/450;
+  if(swapped && t<=0){veil.remove();return}
+  veil.setAttribute('opacity',t*t*(3-2*t));
+  fadeFrame=requestAnimationFrame(animate);
+ }
+ fadeFrame=requestAnimationFrame(animate);
 }
 function tick(){
  const i=(Math.floor((Date.now()-began)/(1000*slideSeconds))+offset)%games.length;
