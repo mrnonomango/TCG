@@ -59,7 +59,7 @@ function showGame(i){
  }
  let veil=main.querySelector('.shade') || shade();
  const initial=Number(veil.getAttribute('opacity'));
- const start=performance.now(),out=450*(1-initial);
+ const half=300, start=performance.now(),out=half*(1-initial);
  let swapped=false;
  function animate(now){
   const elapsed=Math.max(0,now-start);
@@ -69,9 +69,9 @@ function showGame(i){
    veil=shade();
    swapped=true;
   }
-  const t=swapped?1-(elapsed-out)/450:initial+elapsed/450;
+  const t=swapped?1-(elapsed-out)/half:initial+elapsed/half;
   if(swapped && t<=0){veil.remove();return}
-  veil.setAttribute('opacity',t*t*(3-2*t));
+  veil.setAttribute('opacity',t*t);
   fadeFrame=requestAnimationFrame(animate);
  }
  fadeFrame=requestAnimationFrame(animate);
