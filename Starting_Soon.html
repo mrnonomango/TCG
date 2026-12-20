@@ -1,9 +1,15 @@
-<!doctype html><meta charset=utf-8><title>Top Choice Gaming | Starting Soon</title><style>@font-face{font-family:"Barlow Condensed";src:url(scenes/type.ttf);font-weight:700}body{margin:0;background:#09090c}svg{display:block;width:100vw;height:100vh}.clock{font-variant-numeric:tabular-nums}nav{position:fixed;bottom:1%;left:50%;transform:translateX(-50%);opacity:.15}nav:hover{opacity:1}nav{opacity:0}button{background:#222;color:white;border:1px solid #888;padding:9px 17px;cursor:pointer}button.active{background:#c21d1e}</style><main></main><nav></nav><script>const games=[['Pokémon','',''],['Riftbound','',''],['One Piece','',''],['Cyberpunk','',''],['Lorcana','','']];
+<!doctype html><meta charset=utf-8><title>Top Choice Gaming | Starting Soon</title><style>@font-face{font-family:"Barlow Condensed";src:url(scenes/type.ttf);font-weight:700}body{margin:0;background:#09090c}svg{display:block;width:100vw;height:100vh}.clock{font-variant-numeric:tabular-nums}nav{position:fixed;bottom:1%;left:50%;transform:translateX(-50%);opacity:.15}nav:hover{opacity:1}nav{opacity:0}button{background:#222;color:white;border:1px solid #888;padding:9px 17px;cursor:pointer}button.active{background:#c21d1e}</style><main></main><nav></nav><script>const games=[
+ ['Pokémon',[['Thursday','7:00 PM'],['Saturday','3:00 PM']]],
+ ['Riftbound',[['Wednesday','6:45 PM'],['Friday','7:00 PM']]],
+ ['One Piece',[['Wednesday','7:15 PM'],['Friday','7:15 PM'],['Sunday','3:00 PM']]],
+ ['Cyberpunk',[['Tuesday','6:00 PM']]],
+ ['Lorcana',[['Thursday','6:35 PM']]]
+];
 const slideSeconds=6;
 const logos=["scenes/pokemon.png", "scenes/riftbound.png", "scenes/onepiece.png", "scenes/cyberpunk.png", "scenes/lorcana.png"];const shop="scenes/shop.png",local=["scenes/pokemon.jpg", "scenes/riftbound.jpg", "scenes/onepiece.jpg", "scenes/cyberpunk.jpg", "scenes/lorcana.jpg"];
 const preload=[...logos,...local,shop].map(src=>{const image=new Image();image.src=src;return image});const gold='#ffbe27',red='#da2624',white='#fff8eb',black='#100f13';
 function draw(mode,i){
-let [game,day,hour]=games[i],s='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" width="1920" height="1080"><defs><linearGradient id="fade" x2="0%" y2="100%"><stop stop-color="#08080b" stop-opacity="0"/><stop offset="1" stop-color="#08080b"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#ffffff" opacity=".14"/></pattern></defs>';
+let [game,slots]=games[i],s='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" width="1920" height="1080"><defs><linearGradient id="fade" x2="0%" y2="100%"><stop stop-color="#08080b" stop-opacity="0"/><stop offset="1" stop-color="#08080b"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#ffffff" opacity=".14"/></pattern></defs>';
 function rect(x,y,w,h,f){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'}
 function poly(d,f){s+='<polygon points="'+d+'" fill="'+f+'"/>'}
 function txt(x,y,size,v,c=white,a='start',spacing=0){s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" font-family="Barlow Condensed,Arial" font-weight="700" font-size="'+size+'" text-anchor="'+a+'" letter-spacing="'+spacing+'">'+v+'</text>'}
@@ -14,7 +20,15 @@ rect(x,y,w,h,['#281321','#301539','#153044','#10122b','#2e1839'][i]);rect(x,y,w,
 pic(local[i],x,y,w,h,true);
 if(mode!==3){rect(x,y+h*.34,w,h*.66,'url(#fade)');if(i===1)rect(x,y+h*.39,w,h*.61,'url(#fade)')}}
 function timer(x,y,size,a='start',color=white){txt(x,y,size,'04:32',color,a);s=s.replace('>04:32<',' class="clock">04:32<')}
-function schedule(x,y,a='start'){if(!day||!hour){txt(x,y,36,'TOP CHOICE GAMING',gold,a,4);txt(x,y+90,78,'WEEKLY PLAY',white,a);return}txt(x,y,33,'WEEKLY PLAY   /   PT',gold,a,4);txt(x,y+90,75,day.toUpperCase()+'   '+hour,white,a)}
+function schedule(x){
+ const count=slots.length,y=[0,895,872,817][count];
+ txt(x,y,34,'WEEKLY PLAY / PT',gold,'middle',4);
+ slots.forEach(([day,time],j)=>{
+  const row=y+(count===1?92:72)+j*68;
+  txt(x-265,row,60,day.toUpperCase());
+  txt(x+265,row,60,time,white,'end');
+ });
+}
 
 rect(0,0,1920,1080,black);rect(0,0,1920,1080,'url(#dots)');
 if(mode===1){
@@ -23,7 +37,9 @@ poly('0,0 1350,0 950,1080 0,1080',gold);poly('0,0 1332,0 932,1080 0,1080',black)
 pic(shop,267,18,570,556);txt(552,631,61,'Redlands, CA',gold,'middle',3);
 txt(552,754,104,'STREAM STARTING SOON',white,'middle');
 timer(520,1016,305,'middle');
-if(i===1)mark(1240,598,580,250);else mark(1300,634,500,210);schedule(1560,902,'middle')
+const rise=slots.length===3?72:slots.length===2?18:0;
+if(i===1)mark(1240,598-rise,580,250);else mark(1300,634-rise,500,210);
+schedule(1550);
 }
 return s+'</svg>'}
 const main=document.querySelector('main'),began=Date.now();
