@@ -1,0 +1,96 @@
+<!doctype html><meta charset=utf-8><title>Top Choice Gaming • Animated Logo</title><style>body{margin:0;background:transparent;display:grid;place-items:center;height:100vh;overflow:hidden}canvas{width:min(100vw,109.090909vh);height:auto}</style><canvas width=720 height=660 aria-label="Top Choice Gaming"></canvas><script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),im=new Image()
+const sat=x=>Math.min(1,Math.max(0,x)),ease=x=>sat(x)**2*(3-2*sat(x)),mod=(a,b)=>(a%b+b)%b;
+
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+
+let flame
+let feather
+function flap(c,t,v){
+ if(!feather){
+ feather=document.createElement('canvas');feather.width=720;feather.height=660
+ const f=feather.getContext('2d')
+ f.clip(new Path2D('M432 193 Q548 106 639 271 L594 269 L600 315 L561 312 L535 357 Q518 268 466 249 L452 254 Z'))
+ f.drawImage(plates[1],22,-42)
+ c.save();c.translate(-22,42);c.clip(new Path2D("M24 278 L101 278 L121 279 L127 297 Q154 274 188 262 L198 280 L196 296 Q176 297 164 292 Q149 300 148 314 Q147 343 141 363 L144 370 Q140 390 142 412 L105 415 L100 416 Q82 418 61 449 L24 449 Z"));c.clearRect(0,180,220,280);c.strokeStyle="black";c.lineWidth=7;c.stroke(new Path2D("M124 279 L127 297 Q154 274 188 262 L198 280 L196 296 Q176 297 164 292 Q149 300 148 314 Q147 343 141 363 L144 370 Q140 390 142 412 L105 415 L103 417"));c.restore();return
+ }
+ ctx.save();ctx.translate(185,0);ctx.clip(new Path2D("M0 180 L160 180 L166 224 L178 252 L192 259 L197 281 L194 293 Q176 295 164 290 Q147 297 146 314 Q144 343 139 363 L142 370 Q138 390 140 411 L100 414 L0 416 Z"))
+ ctx.translate(213,267);ctx.rotate(-.26+.006*v);ctx.scale(-.85,.93);ctx.translate(-432,-193);ctx.shadowColor='#ffae1b';ctx.shadowBlur=15;ctx.drawImage(feather,0,0);ctx.restore()
+}
+let wing
+function mascot(t){
+ const plate=plates[1],c=plate.getContext('2d'),w=280,h=260
+ if(!wing){flap(c,t,0);wing=c.getImageData(396,143,w,h)}
+ const out=c.createImageData(w,h),d=out.data,s=wing.data
+ const v=10*Math.sin(t*1.57)+2*Math.sin(t*3.141592653589793+.6)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let k=ease((x-4)/205)*ease(y/48)*ease((h-2-y)/80)*ease((w-2-x)/34)
+ let a=x+k*v*.28,b=y+k*v,i=Math.floor(a),j=Math.floor(b),u=a-i,r=b-j
+ let z=(j*w+i)*4
+ for(let m=0;m<4;m++,z++)d[(y*w+x)*4+m]=k===0?s[z]:(1-r)*((1-u)*s[z]+u*s[z+4])+r*((1-u)*s[z+w*4]+u*s[z+w*4+4])
+ }
+ c.putImageData(out,396,143)
+ 
+ paintLogo(t);flap(c,t,v)
+ ctx.save();ctx.translate(206,0)
+ let q=ease(1-Math.abs(t-2.1)/.154)
+ if(q>0){
+ ctx.save();ctx.beginPath();ctx.moveTo(220,162);ctx.bezierCurveTo(238,164,261,129,281,164);ctx.bezierCurveTo(266,188,233,198,220,162);ctx.clip()
+ ctx.beginPath();ctx.moveTo(211,130);ctx.lineTo(290,130);ctx.lineTo(283,142+q*24);ctx.quadraticCurveTo(251,131+q*66,215,150+q*16);ctx.closePath();ctx.fillStyle='#e5dcc3';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#160f0b';ctx.stroke();ctx.restore()
+ }
+ let f=.52+.23*Math.sin(t*4.8)+.16*Math.sin(8.377580409572781*t)+.09*Math.cos(9.948376736367678*t)
+ ctx.globalCompositeOperation='screen'
+ glow(277,126,101,'rgba(255,143,25,'+(.09+.28*f)+')')
+ glow(444,179,108,'rgba(255,100,14,'+(.05+.21*f)+')')
+ for(let i=0;i<10;i++){
+ let p=mod(t/2+i*.38197,1),x=309+73*Math.sin(i*17)+p*(20+29*Math.cos(i*9))+10*Math.sin(i+p*5),y=118-i%3*10-p*120
+ ctx.globalAlpha=Math.sin(p*Math.PI);glow(x,y,10,'#ff921a');rect(x,y,2+i%2,4+i%3,'#fff6b5')
+ }
+ ctx.restore()
+}
+
+function paintLogo(t){
+ const plate=plates[1],x0=215,y0=32,w=212,h=137
+ if(!flame){
+  const layer=document.createElement('canvas');layer.width=w;layer.height=h
+  let c=layer.getContext('2d'),base=plate.getContext('2d')
+  flame={layer,c,src:base.getImageData(x0,y0,w,h).data,out:c.createImageData(w,h)}
+  base.clearRect(x0,y0,w,h)
+ }
+ const {layer,c,src,out}=flame,d=out.data
+ for(let y=0;y<h;y++){
+  let power=ease((h-4-y)/107)*ease(y/18)
+  let dx=power*(10*Math.sin(4.71238898038469*t+y*.036)+4.8*Math.sin(8.377580409572781*t+y*.054)+2*Math.cos(2.6179938779914944*t+y*.081))
+  for(let x=0;x<w;x++){
+   const fall=ease((x-6)/33)*ease((w-x-8)/34)
+   const fx=x-fall*dx,fy=y+fall*power*(6*Math.sin(t*6.806784082777885+x*.047)+3*Math.cos(t*10.471975511965978+x*.092))
+   const a=Math.floor(fx),b=Math.floor(fy),rx=fx-a,ry=fy-b
+   const i=4*(b*w+a),j=4*(y*w+x)
+   if(rx===0&&ry===0){for(let k=0;k<4;k++)d[j+k]=src[i+k];continue}
+   for(let k=0;k<4;k++){
+    let z=i+k
+    d[j+k]=(1-ry)*(src[z]*(1-rx)+src[z+4]*rx)+ry*(src[z+4*w]*(1-rx)+src[z+4*w+4]*rx)
+   }
+   if(d[j]>205&&d[j+1]>110&&d[j+2]<86)d[j+1]+=power*(6+6*Math.sin(t*5.759586531581287+y*.052))
+  }
+ }
+ c.putImageData(out,0,0)
+ ctx.drawImage(plate,207,-42);ctx.drawImage(layer,x0+207,y0-42)
+}
+
+function glow(x,y,r,color){const lg=ctx.createRadialGradient(x,y,0,x,y,r);lg.addColorStop(0,color);lg.addColorStop(1,'#ff510000');rect(x-r,y-r,r*2,r*2,lg)}
+
+let plates
+function makePlates(){
+function sheet(){const s=document.createElement('canvas');s.width=690;s.height=676;return s}
+let face=sheet(),w=556*im.width/im.height
+face.getContext('2d').drawImage(im,(690-w)/2,60,w,556)
+
+plates=[null,sheet()]
+let c=plates[1].getContext('2d')
+c.shadowColor='#ffb52b';c.shadowBlur=24;c.drawImage(face,0,0);c.shadowBlur=0;c.drawImage(face,0,0)
+}
+function draw(t){ctx.clearRect(0,0,720,660);ctx.save();ctx.translate(-185,38);mascot(t%12);ctx.restore()}
+im.src='scenes/shop.png'
+window.ready=im.decode().then(()=>{makePlates();draw(0);let last=-100;function frame(n){if(n-last>=32){draw(n/1000);last=n}requestAnimationFrame(frame)}if(location.hash!=='#render')requestAnimationFrame(frame)})
+</script>
