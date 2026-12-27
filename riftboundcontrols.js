@@ -23,5 +23,5 @@ export function cardPicker({frame,container,back,onSelect}){
   if(data.code!==null&&active.kind!=='Regular'&&!getCard(data.code,active.kind))return;
   const selected={...active,code:data.code};close();onSelect(selected);
  });
- return{close,open(player,kind){if(![1,2].includes(player)||!['Legend','Battlefield','Regular'].includes(kind))return;const request=Date.now()+'-'+(++counter);active={player,kind,request};const url=new URL('./riftboundcardpicker.html',location.href);url.searchParams.set('kind',kind);url.searchParams.set('request',request);url.searchParams.set('v','sync1');frame.src=url.href;container.classList.add('open');}};
+ return{close,open(player,kind){if(![1,2].includes(player)||!['Legend','Battlefield','Regular'].includes(kind))return;const request=Date.now()+'-'+(++counter);active={player,kind,request};const url=new URL('./riftboundcardpicker.html',location.href);url.searchParams.set('kind',kind);url.searchParams.set('request',request);url.searchParams.set('v','radiance20261226');frame.src=url.href;container.classList.add('open');}};
 }
