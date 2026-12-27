@@ -2,6 +2,8 @@
 <style>@font-face{font-family:Barlow;font-weight:700;src:url(scenes/type.ttf)}*{box-sizing:border-box}body{margin:0;background:#09090c;color:white;font:14px system-ui;display:grid;place-items:center;height:100dvh}canvas{display:block;width:min(100vw,177.77778dvh);height:auto}body{overflow:hidden}</style>
 <canvas width=1920 height=1080 aria-label="Top Choice Gaming weekly event preview"></canvas>
 
+<style>video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black;opacity:0;pointer-events:none}video.on{opacity:1;pointer-events:auto}</style>
+<video playsinline preload="auto" title="Click to toggle commercial audio"></video>
 <script>
 const games=[
  ['Pokémon',[['Thursday','7:00 PM'],['Saturday','3:00 PM']]],
@@ -194,7 +196,7 @@ text('REDLANDS, CA',552,627,47,gold,'center',6);
 rect(237,610,133,2,gold);rect(731,610,133,2,gold);
 ctx.save();ctx.shadowColor='#3803049c';ctx.shadowOffsetY=5;ctx.shadowBlur=5;
 text(br?'BE RIGHT BACK':'STREAM STARTING SOON',526,755,br?121:91,cream,'center',br?3:1);
-if(br)text('NEXT ROUND IN',522,823,43,gold,'center',6);
+if(br)text('NEXT ROUND BEGINS IN',522,823,43,gold,'center',6);
 
 let pos=br?[305,430,520,610,735]:[280,425,520,615,760];
 if(stamp.length===5){
@@ -217,8 +219,124 @@ if(a>0){ctx.globalAlpha=a;art(i,delta);ctx.globalAlpha=1}
 rect(930,325,990,755,gradient(0,325,0,1080,[[0,'#08080a00'],[.37,'#08080a56'],[.68,'#08080adc'],[1,'#08080aff']]));
 brand(clock,br,clock);
 let active=delta<0?old:i;schedule(active,ease(Math.abs(delta)/.31));}
-let start,last=-100;function tick(now){if(now-last>=32){let t=(now-start)/1000;render(t+.4,true,t);last=now} requestAnimationFrame(tick)}
+const ad=document.querySelector('video');
+const secondsPerGame=10;let lastGame=0;
+let first=0,start,last=-100,commercial=false,previousTime=0,lastAdvance=0;
+
+const tracks={"Carefree Groove": [-14.7, 158.16], "Tropical Funk Pop": [-14.8, 118.76], "Optimistic Momentum": [-14.8, 152.4], "Sunny Plucks": [-14.5, 126.92], "Cheeky Swing Breakdown": [-15.8, 113.16], "Plucky Power": [-15.4, 82.0], "Buoyant Groove": [-14.8, 112.0]};
+const music=new Audio();
+music.preload='auto';
+let current='',queue=[],failures=0,fadeStart=0,unlocked=false;
+function shuffle(list){
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];
+ }
+ return list;
+}
+function refill(){
+ const group=shuffle(['Sunny Plucks','Plucky Power','Tropical Funk Pop']);
+ const other=shuffle(Object.keys(tracks).filter(k=>!group.includes(k)));
+ if(other[0]===current)other.push(other.shift());
+ queue=[other[0],group[0],other[1],group[1],other[2],group[2],other[3]];
+}
+function ramp(now){
+ if(!current||commercial)return;
+
+ const gain=10**((-18.5-tracks[current][0])/20);
+ music.volume=gain*ease(Math.max(0,Math.min(1,(now-fadeStart)/250)));
+}
+async function startMusic(){
+ if(commercial||!current)return;
+ fadeStart=performance.now();
+ music.volume=0;
+ try{await music.play();failures=0;unlocked=true}catch(e){
+  if(e.name==='NotAllowedError')unlocked=false;
+ }
+}
+function advance(){
+ if(!queue.length)refill();
+ current=queue.shift();
+ music.src='BRB-Music/'+encodeURIComponent(current)+'.mp3';
+ startMusic();
+}
+music.onended=playSpot;
+music.onerror=()=>{if(++failures<7)setTimeout(advance,150)};
+canvas.addEventListener('click',()=>{
+ if(!commercial){if(!unlocked||music.paused)startMusic();else music.muted=!music.muted;}
+});
+canvas.title='Click to enable or mute playlist audio';
+function resumeGames(){
+ if(!commercial)return;
+ commercial=false;
+ ad.pause();ad.classList.remove('on');
+ first=(lastGame+1)%games.length;
+ start=performance.now();last=-100;
+ advance();tick(start);
+}
+ad.addEventListener('ended',resumeGames);
+ad.addEventListener('error',resumeGames);
+ad.addEventListener('click',()=>{ad.muted=!ad.muted;ad.play().catch(()=>{});});
+// Preload the commercial in order while the schedule runs.
+let loading;
+function prepareSpot(){
+ if(!loading)loading=(async()=>{
+  const parts=[];
+  for(let i=0;i<14;i++){
+   const url='obs-media/spot-'+String(i).padStart(2,'0')+'.bin';
+   let part;
+   for(let retry=0;retry<3;retry++){
+    try{
+     const res=await fetch(url,{signal:AbortSignal.timeout(30000)});
+     if(!res.ok)throw Error(res.status);
+     part=await res.blob();
+     if(part.size!==(i===13?1834640:4200000))throw Error('Incomplete video');
+     break;
+    }catch(err){if(retry===2)throw err;await new Promise(resolve=>setTimeout(resolve,1200))}
+   }
+   parts.push(part);
+  }
+  ad.src=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));
+ })().catch(err=>{loading=null;console.error(err)});
+ return loading;
+}
+prepareSpot();
+async function playSpot(){
+ if(!ad.src||ad.error){if(ad.error)loading=null;prepareSpot();advance();return}
+ if(commercial)return;commercial=true;cancelAnimationFrame(frameId);music.pause();
+ lastAdvance=performance.now();previousTime=0;
+ try{
+  if(ad.error)throw ad.error;
+  ad.currentTime=0;
+  try{await ad.play()}catch(e){
+   if(e.name!=='NotAllowedError')throw e;
+   ad.muted=true;await ad.play();
+  }
+  if(commercial)ad.classList.add('on');else ad.pause();
+ }catch(e){console.warn(e);resumeGames()}
+}
+setInterval(()=>{
+ if(!commercial)return;
+ if(ad.currentTime!==previousTime){lastAdvance=performance.now();previousTime=ad.currentTime}
+ else if(performance.now()-lastAdvance>6000)resumeGames();
+},500);
+
+let frameId=0;
+function tick(now){
+ if(commercial)return;
+ if(now-last>=32){
+  ramp(now);
+  const t=Math.max(0,(now-start)/1000);
+  const age=t+.38*Math.max(0,1-t/secondsPerGame);
+  lastGame=(first+Math.floor(age/secondsPerGame))%games.length;
+  render(first*10+age,true,t);
+  canvas.style.opacity=Math.min(1,t/.23);
+  last=now;
+ }
+ frameId=requestAnimationFrame(tick);
+}
 window.ready=Promise.all([document.fonts.load('700 50px Barlow'),...Object.keys(assets).map(key=>{let im=images[key]=new Image();im.src=assets[key];return im.decode()})]).then(()=>{
 const tile=document.createElement('canvas');tile.width=tile.height=18;let c=tile.getContext('2d');c.fillStyle='#fffcdb21';c.beginPath();c.arc(4,4,1.8,0,7);c.fill();pattern=ctx.createPattern(tile,'repeat');
-initDecor();start=performance.now();tick(start);return true})
+initDecor();start=performance.now();advance();tick(start);return true})
 </script></html>
+
+

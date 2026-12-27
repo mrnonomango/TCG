@@ -217,8 +217,53 @@ if(a>0){ctx.globalAlpha=a;art(i,delta);ctx.globalAlpha=1}
 rect(930,325,990,755,gradient(0,325,0,1080,[[0,'#08080a00'],[.37,'#08080a56'],[.68,'#08080adc'],[1,'#08080aff']]));
 brand(clock,br,clock);
 let active=delta<0?old:i;schedule(active,ease(Math.abs(delta)/.31));}
-let start,last=-100;function tick(now){if(now-last>=32){let t=(now-start)/1000;render(t+.4,false,t);last=now} requestAnimationFrame(tick)}
+const tracks={"Carefree Groove": [-14.7, 158.16], "Tropical Funk Pop": [-14.8, 118.76], "Optimistic Momentum": [-14.8, 152.4], "Sunny Plucks": [-14.5, 126.92], "Cheeky Swing Breakdown": [-15.8, 113.16], "Plucky Power": [-15.4, 82.0], "Buoyant Groove": [-14.8, 112.0]};
+const music=new Audio();
+music.preload='auto';
+let current='',queue=[],failures=0,fadeStart=0,unlocked=false;
+function shuffle(list){
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];
+ }
+ return list;
+}
+function refill(){
+ const group=shuffle(['Sunny Plucks','Plucky Power','Tropical Funk Pop']);
+ const other=shuffle(Object.keys(tracks).filter(k=>!group.includes(k)));
+ if(other[0]===current)other.push(other.shift());
+ queue=[other[0],group[0],other[1],group[1],other[2],group[2],other[3]];
+}
+function ramp(now){
+ if(!current)return;
+
+ const gain=10**((-18.5-tracks[current][0])/20);
+ music.volume=gain*ease(Math.max(0,Math.min(1,(now-fadeStart)/250)));
+}
+async function startMusic(){
+ if(!current)return;
+ fadeStart=performance.now();
+ music.volume=0;
+ try{await music.play();failures=0;unlocked=true}catch(e){
+  if(e.name==='NotAllowedError')unlocked=false;
+ }
+}
+function advance(){
+ if(!queue.length)refill();
+ current=queue.shift();
+ music.src='BRB-Music/'+encodeURIComponent(current)+'.mp3';
+ startMusic();
+}
+music.onended=advance;
+music.onerror=()=>{if(++failures<7)setTimeout(advance,150)};
+canvas.addEventListener('click',()=>{
+ {if(!unlocked||music.paused)startMusic();else music.muted=!music.muted;}
+});
+canvas.title='Click to enable or mute playlist audio';
+
+let start,last=-100;function tick(now){if(now-last>=32){ramp(now);let t=(now-start)/1000;render(t+.4,false,t);last=now} requestAnimationFrame(tick)}
 window.ready=Promise.all([document.fonts.load('700 50px Barlow'),...Object.keys(assets).map(key=>{let im=images[key]=new Image();im.src=assets[key];return im.decode()})]).then(()=>{
 const tile=document.createElement('canvas');tile.width=tile.height=18;let c=tile.getContext('2d');c.fillStyle='#fffcdb21';c.beginPath();c.arc(4,4,1.8,0,7);c.fill();pattern=ctx.createPattern(tile,'repeat');
-initDecor();start=performance.now();tick(start);return true})
+initDecor();start=performance.now();advance();tick(start);return true})
 </script></html>
+
+
