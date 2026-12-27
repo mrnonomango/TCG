@@ -1,4 +1,4 @@
-// Original cutouts preserved; new artwork uses the matching official printing.
+// Existing verified portrait positions preserved; newly isolated printings added only after image inspection.
 window.riftboundPortraits = [
   {
     "champion": "Ahri",
@@ -527,6 +527,24 @@ window.riftboundPortraits = [
     "name": "Jayce, Defender of Tomorrow",
     "code": "VEN-194",
     "src": "./riftboundassets/pending-cutouts/ven194.png?v=2",
+    "width": "84%",
+    "left": "8%",
+    "top": "0px"
+  },
+  {
+    "champion": "Ekko",
+    "name": "Ekko, Boy Who Shattered Time",
+    "code": "RAD-168",
+    "src": "./riftboundassets/pending-cutouts/rad168.png?v=2",
+    "width": "84%",
+    "left": "8%",
+    "top": "0px"
+  },
+  {
+    "champion": "Renekton",
+    "name": "Renekton, Butcher of the Sands",
+    "code": "VEN-190",
+    "src": "./riftboundassets/pending-cutouts/ven190.png?v=2",
     "width": "84%",
     "left": "8%",
     "top": "0px"
