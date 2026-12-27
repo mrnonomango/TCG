@@ -2,7 +2,7 @@ import {db,onValue,runTransaction} from './firebase.js';
 import {ref as databaseRef} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 import {normalize,applyPatch,scoreState,timerState,seconds} from './riftboundstate.js';
 export {defaults,formatTime} from './riftboundstate.js';
-export {getCard,themes} from './riftboundcatalog.js';
+export {getCard,themes} from './riftboundcatalog.js?v=radiance20261226';
 export const riftboundRef=databaseRef(db,'riftbound');
 import {clockAction,clockNow,watchClock,setRoundName} from './shared-clock.js?v=roundsync4';
 export const serverNow=clockNow;
