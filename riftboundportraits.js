@@ -1,4 +1,4 @@
-// Use only verified existing character cutouts. Other Legend printings use their own official card artwork.
+// Original cutouts preserved; new artwork is extracted from the matching official English printing.
 window.riftboundPortraits = [
   {
     "champion": "Ahri",
@@ -521,5 +521,14 @@ window.riftboundPortraits = [
     "width": "65%",
     "left": "17.5%",
     "top": "-50px"
+  },
+  {
+    "champion": "Jayce",
+    "name": "Jayce, Defender of Tomorrow",
+    "code": "VEN-194",
+    "src": "./riftboundassets/pending-cutouts/ven194.png?v=2",
+    "width": "64%",
+    "left": "18%",
+    "top": "0px"
   }
 ];
