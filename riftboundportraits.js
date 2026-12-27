@@ -1,4 +1,4 @@
-// Original cutouts preserved; each newer artwork comes from the matching official printing.
+// Original cutouts preserved; new artwork uses the matching official printing.
 window.riftboundPortraits = [
   {
     "champion": "Ahri",
@@ -527,8 +527,8 @@ window.riftboundPortraits = [
     "name": "Jayce, Defender of Tomorrow",
     "code": "VEN-194",
     "src": "./riftboundassets/pending-cutouts/ven194.png?v=2",
-    "width": "100%",
-    "left": "0%",
-    "top": "-8px"
+    "width": "84%",
+    "left": "8%",
+    "top": "0px"
   }
 ];
