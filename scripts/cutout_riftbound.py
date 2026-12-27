@@ -36,7 +36,7 @@ for code in CODES:
     # Transparent portrait canvas, standardized without stretching the subject.
     canvas=Image.new("RGBA",(600,660),(0,0,0,0))
     subject.thumbnail((570,645),Image.Resampling.LANCZOS)
-    canvas.alpha_composite(subject,((600-subject.width)//2,660-subject.height))
+    canvas.alpha_composite(subject,((600-subject.width)//2,8))
     file=out/(code.lower().replace("-","")+".png")
     canvas.save(file,optimize=True)
     print("Saved",file,flush=True)
