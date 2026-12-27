@@ -15,7 +15,7 @@ permissions:
 jobs:
   cutout:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +25,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check 'rembg[cpu]>=2.0.60,<3' Pillow requests
       - name: Extract character from official card artwork
         env:
-          CARD_CODES: ${{ github.event.inputs.card_codes || 'VEN-194' }}
+          CARD_CODES: ${{ github.event.inputs.card_codes || 'OGN-299 OGN-300 OGN-301 OGN-302 OGN-303 OGN-304 OGN-305 OGN-306 OGN-307 OGN-308 OGN-309 OGN-310 RAD-168 RAD-169 RAD-170 RAD-171 RAD-172 RAD-173 RAD-174 RAD-175 RAD-176 SFD-240 SFD-241 SFD-242 SFD-243 SFD-244 SFD-245 SFD-246 SFD-247 SFD-248 SFD-249 SFD-250 SFD-251 UNL-226 UNL-227 UNL-228 UNL-229 UNL-230 UNL-231 UNL-232 UNL-233 UNL-234 UNL-235 UNL-236 UNL-237 VEN-189 VEN-190 VEN-191 VEN-192 VEN-193 VEN-195 VEN-196 VEN-197' }}
         run: python scripts/cutout_riftbound.py $CARD_CODES
       - name: Commit review image only (not live overlay)
         run: |
@@ -34,5 +34,6 @@ jobs:
           git add riftboundassets/pending-cutouts/
           if ! git diff --cached --quiet; then
             git commit -m "Add Riftbound Legend cutout review PNGs"
+            git pull --rebase origin main
             git push
           fi
