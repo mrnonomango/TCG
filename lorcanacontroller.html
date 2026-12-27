@@ -1486,7 +1486,8 @@ async function searchCards() {
     ).filter(card => {
       const images = card.image_uris?.digital;
 
-      return validCardUrl(
+      // Keep the staff card picker English-only.
+      return card.lang === "en" && validCardUrl(
         images?.normal || images?.large || ""
       );
     });
