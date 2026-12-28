@@ -259,7 +259,13 @@ function advance(){
  music.src='BRB-Music/'+encodeURIComponent(current)+'.mp3';
  startMusic();
 }
-music.onended=playSpot;
+let songsPlayed=0, songsPerBreak=3;
+music.onended=()=>{
+ if(++songsPlayed<songsPerBreak){advance();return}
+ songsPlayed=0;
+ songsPerBreak=songsPerBreak===3?4:3;
+ return playSpot();
+};
 music.onerror=()=>{if(++failures<7)setTimeout(advance,150)};
 canvas.addEventListener('click',()=>{
  if(!commercial){if(!unlocked||music.paused)startMusic();else music.muted=!music.muted;}
