@@ -29,9 +29,14 @@
 .playerInfo>.leader{top:222px;width:150px;height:209px;}
 /* Keep left-side game logo slot empty without shifting panel content. */
 .side.left .logo{visibility:hidden;}
+
+/* Approved Top Choice Gaming lower-panel branding */
+.playerInfo>.leader{width:185px;height:258px;}
+.tcgDragon{position:absolute;top:808px;left:25px;width:190px;height:174px;border:0;background:transparent;pointer-events:none;z-index:2;}
+.side.left .logo{visibility:visible;}
 </style></head><body><div id="viewport"><div id="scene" class="scene">
-<section class="side left"><div class="camera"></div><div class="playerInfo"><div class="name" id="name1">Player 1</div><div class="record" id="record1">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life1">5</div></div><div class="leader" id="leader1"></div></div><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
-<section class="side right"><div class="camera"></div><div class="playerInfo"><div class="name" id="name2">Player 2</div><div class="record" id="record2">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life2">5</div></div><div class="leader" id="leader2"></div></div><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
+<section class="side left"><div class="camera"></div><div class="playerInfo"><div class="name" id="name1">Player 1</div><div class="record" id="record1">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life1">5</div></div><div class="leader" id="leader1"></div></div><iframe class="tcgDragon" src="./Dragon_Logo.html" title="Animated Top Choice Gaming logo" aria-hidden="true" tabindex="-1"></iframe><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
+<section class="side right"><div class="camera"></div><div class="playerInfo"><div class="name" id="name2">Player 2</div><div class="record" id="record2">0-0-0</div><div class="lifeGroup"><div class="lifeLabel">LIFE</div><div class="lifeValue" id="life2">5</div></div><div class="leader" id="leader2"></div></div><iframe class="tcgDragon" src="./Dragon_Logo.html" title="Animated Top Choice Gaming logo" aria-hidden="true" tabindex="-1"></iframe><img class="logo" src="./onepiece-assets/card-game-logo.svg" alt="One Piece Card Game"></section>
 <div class="timerBox"><div class="round" id="round">Round 1</div><div class="time" id="time">60:00</div></div><div id="status"></div>
 </div></div><script type="module">
 import {clockText} from './shared-clock.js';
