@@ -509,6 +509,11 @@ html[data-lorcana-theme] .round-name,html[data-lorcana-theme] .time{text-shadow:
 @keyframes lorcanaThemePulse{0%,100%{box-shadow:0 0 10px #fff,0 0 24px var(--lc-accent),inset 0 0 12px #ffffff77}50%{box-shadow:0 0 16px #fff,0 0 42px var(--lc-accent),inset 0 0 18px #ffffffaa}}
 /* Keep left-side game logo slot empty without shifting panel content. */
 .side.left .lorcana-logo{visibility:hidden;}
+
+/* Approved Top Choice Gaming lower-panel branding */
+.side.left .lorcana-logo{visibility:visible;}
+.tcgDragon{position:absolute;top:790px;left:25px;width:190px;height:174px;border:0;background:transparent;pointer-events:none;z-index:2;}
+.side.hasCard .tcgDragon{visibility:hidden;}
 </style>
 </head>
 
@@ -572,6 +577,7 @@ html[data-lorcana-theme] .round-name,html[data-lorcana-theme] .time{text-shadow:
         alt="Featured Lorcana Card"
       >
 
+      <iframe class="tcgDragon" src="./Dragon_Logo.html" title="Animated Top Choice Gaming logo" aria-hidden="true" tabindex="-1"></iframe>
       <img
         class="lorcana-logo"
         src="./purple%20disney%20logo.png"
@@ -636,6 +642,7 @@ html[data-lorcana-theme] .round-name,html[data-lorcana-theme] .time{text-shadow:
 
       </div>
 
+      <iframe class="tcgDragon" src="./Dragon_Logo.html" title="Animated Top Choice Gaming logo" aria-hidden="true" tabindex="-1"></iframe>
       <img
         class="lorcana-logo"
         src="./purple%20disney%20logo.png"
@@ -868,6 +875,10 @@ function showFeaturedCard(data) {
   }
 }
 
+const cardVisibilityObserver = new MutationObserver(() => {
+  document.querySelector(".side.left").classList.toggle("hasCard", featuredCard.style.display !== "none" && !!featuredCard.getAttribute("src"));
+});
+cardVisibilityObserver.observe(featuredCard, { attributes: true, attributeFilter: ["src", "style"] });
 onValue(ref(db, "featuredDisplay"), snapshot => {
   showFeaturedCard(snapshot.val());
 });
